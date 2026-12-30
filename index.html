@@ -55,6 +55,7 @@ body.hall aside{display:none}
 @media print{#sheet .act{background:none;color:#8f2d14!important;padding:0}}
 .doc{overflow-wrap:anywhere}.doc img{display:block;max-width:100%;height:auto;margin:10px auto}.doc table{display:block;overflow-x:auto;border-collapse:collapse;margin:10px 0}.doc td,.doc th{border:1px solid #a98b66;padding:6px 8px;vertical-align:top;min-width:90px}.doc pre{white-space:pre-wrap}.doc ul,.doc ol{padding-left:22px}
 #sheet .doc table{display:table;width:100%;table-layout:fixed}#sheet .doc td,#sheet .doc th{min-width:0}
+.pjnav{display:flex;justify-content:space-between;gap:10px;margin-top:24px;padding-top:16px;border-top:2px solid #e3d5bd}
 #print{display:none}body.preview #print{display:block;position:fixed;inset:0;z-index:21;overflow:auto;background:#fff;padding:20px 14px 100px}
 @media print{body.preview #print{position:static;padding:0;overflow:visible}#spark,#ptool{display:none!important}}
 @media print{@page{size:A4;margin:14mm}body{display:block;height:auto;overflow:visible;background:#fff;color:#111}aside,#view,#hits,#bar,#reader,#fx,#pjui{display:none!important}#print{display:block}#print h1,#print h2,#print h3{color:#111}#print img{max-width:100%;max-height:120mm;display:block;margin:6px 0}#print a{color:#024}#print a[href]::after{content:" ["attr(href)"]"}}
@@ -100,8 +101,11 @@ const pjHTML=i=>`<div>${BODY[i]}</div><div class="card"><h3>File bài làm</h3><
 SEC[2][2]=PJ.map((p,i)=>`<h3>Dự án ${i+1}: ${p[0]}</h3>${pjHTML(i)}`).join('');
 const pjHits=PJ.map((p,i)=>{const b=document.createElement('button');b.className='hit';b.setAttribute('aria-label',`Dự án ${i+1}: ${p[0]}`);b.innerHTML=`<span>Dự án ${i+1}: ${p[0]}</span>`;
   b.onclick=()=>openPJ(i);b.onpointerenter=b.onfocus=()=>pjHover=i;b.onpointerleave=b.onblur=()=>pjHover=-1;$('pjhits').append(b);return b});
+const pjNav=i=>'<nav class="pjnav">'+(i>0?`<button data-go="${i-1}">← Dự án ${i}</button>`:'<span></span>')+(i<5?`<button data-go="${i+1}">Dự án ${i+2} →</button>`:'')+'</nav>';
+addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b||busy)return;const i=+b.dataset.go;pjIdx=i;
+  $('title').textContent=`Dự án ${i+1}: ${PJ[i][0]}`;$('info').innerHTML=pjHTML(i)+pjNav(i);$('reader').scrollTop=0;$('title').focus()});
 async function openPJ(i){if(busy)return;busy=true;pjIdx=i;pjHover=-1;$('pjui').hidden=true;if(scene3d)await scene3d.pj(i,true);
-  $('title').textContent=`Dự án ${i+1}: ${PJ[i][0]}`;$('info').innerHTML=pjHTML(i);$('home').textContent='Về các dự án';$('reader').classList.add('washi');$('reader').hidden=false;$('reader').scrollTop=0;$('title').focus();busy=false}
+  $('title').textContent=`Dự án ${i+1}: ${PJ[i][0]}`;$('info').innerHTML=pjHTML(i)+pjNav(i);$('home').textContent='Về các dự án';$('reader').classList.add('washi');$('reader').hidden=false;$('reader').scrollTop=0;$('title').focus();busy=false}
 $('pjback').onclick=async()=>{if(busy)return;pjOn=false;$('pjui').hidden=true;await back()};
 
 const fxText=()=>{const t=calm?'Bật hiệu ứng':'Tắt hiệu ứng';$('fx').title=t;$('fx').setAttribute('aria-label',t);$('fx').textContent=calm?'✧':'✦'};fxText();
